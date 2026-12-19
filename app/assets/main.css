@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@import "primeicons/primeicons.css";
+
+/*
+* tables styling
+*/
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+tbody tr:hover {
+    background: var(--p-slate-50);
+}
+
+th,
+td {
+    border-bottom: 1px solid #d7d7d7;
+    padding: 8px;
+}
+
+th {
+    font-weight: bold;
+    height: 60px;
+    text-align: start;
+}
+
+.required::after {
+    content: " *";
+    color: red;
+    font-weight: bold;
+    margin-left: 4px;
+}
+
+pre {
+    font-family: inherit;
+    white-space: pre-wrap;
+}
+
+.date {
+    direction: ltr;
+    white-space: nowrap;
+}
