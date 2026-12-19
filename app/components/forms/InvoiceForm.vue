@@ -126,6 +126,30 @@
             <div class="grid grid-cols-2 gap-2 content-start sm:ps-8">
                 <div class="text-slate-500">Subtotal</div>
                 <div class="text-end">{{ formatMoney(totals.subtotal) }}</div>
+                <div class="text-slate-500 flex items-center gap-2">
+                    Discount
+                    <Select
+                        size="small"
+                        :options="discountTypeOptions"
+                        optionLabel="label"
+                        optionValue="value"
+                        v-model="newRecord.discountType"
+                    />
+                </div>
+                <div class="flex items-center justify-end gap-2">
+                    <InputNumber
+                        size="small"
+                        inputClass="w-24 text-end"
+                        :min="0"
+                        :max="newRecord.discountType === 'percent' ? 100 : undefined"
+                        :minFractionDigits="newRecord.discountType === 'percent' ? 0 : 2"
+                        :maxFractionDigits="2"
+                        v-model="newRecord.discountValue"
+                    />
+                    <span v-if="totals.discount" class="whitespace-nowrap">
+                        -{{ formatMoney(totals.discount) }}
+                    </span>
+                </div>
                 <div class="text-slate-500">
                     Tax ({{ Number(newRecord.taxRate || 0) }}%)
                 </div>
@@ -188,6 +212,8 @@ const newRecord = ref({
     currency: invoice?.currency ?? null,
     issueDate: invoice?.issueDate ?? today,
     dueDate: invoice?.dueDate ?? addDays(today, 14),
+    discountType: invoice?.discountType ?? "amount",
+    discountValue: invoice ? Number(invoice.discountValue) : 0,
     taxRate: invoice ? Number(invoice.taxRate) : 0,
     notes: invoice?.notes ?? null,
     items: invoice?.items?.length
@@ -243,6 +269,11 @@ const serviceOptions = computed(() =>
         })),
 );
 
+const discountTypeOptions = [
+    { value: "amount", label: "Amount" },
+    { value: "percent", label: "%" },
+];
+
 const addItem = () => newRecord.value.items.push(emptyItem());
 
 const serviceChanged = (item) => {
@@ -282,14 +313,27 @@ const totals = computed(() => {
             Math.round((sum + lineAmount(item.quantity, item.unitPrice)) * 100) / 100,
         0,
     );
-    const tax = percentOf(subtotal, newRecord.value.taxRate);
-    return { subtotal, tax, total: Math.round((subtotal + tax) * 100) / 100 };
+    // the discount comes off the subtotal before tax, as the backend computes it
+    const discount =
+        newRecord.value.discountType === "percent"
+            ? percentOf(subtotal, newRecord.value.discountValue)
+            : Math.round(Number(newRecord.value.discountValue || 0) * 100) / 100;
+    const taxable = Math.round((subtotal - discount) * 100) / 100;
+    const tax = percentOf(taxable, newRecord.value.taxRate);
+    return {
+        subtotal,
+        discount,
+        tax,
+        total: Math.round((taxable + tax) * 100) / 100,
+    };
 });
 
 const payload = () => ({
     issueDate: newRecord.value.issueDate,
     dueDate: newRecord.value.dueDate,
     currency: newRecord.value.currency,
+    discountType: newRecord.value.discountType,
+    discountValue: newRecord.value.discountValue ?? 0,
     taxRate: newRecord.value.taxRate ?? 0,
     notes: newRecord.value.notes,
     items: newRecord.value.items.map(({ key, ...item }) => item),

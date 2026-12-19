@@ -151,6 +151,13 @@
                     <div class="grid grid-cols-2 gap-2 content-start">
                         <div class="text-slate-500">Subtotal</div>
                         <div class="text-end">{{ formatMoney(invoice.subtotal) }}</div>
+                        <template v-if="Number(invoice.discountAmount) > 0">
+                            <div class="text-slate-500">
+                                Discount<template v-if="invoice.discountType === 'percent'">
+                                    ({{ Number(invoice.discountValue) }}%)</template>
+                            </div>
+                            <div class="text-end">-{{ formatMoney(invoice.discountAmount) }}</div>
+                        </template>
                         <div class="text-slate-500">
                             Tax ({{ Number(invoice.taxRate) }}%)
                         </div>
