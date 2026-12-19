@@ -37,10 +37,6 @@
                         },
                         { label: 'Type' },
                         {
-                            label: 'Field',
-                            nameInDB: 'field',
-                        },
-                        {
                             label: 'City',
                             nameInDB: 'city',
                         },
@@ -71,7 +67,6 @@
                                     : "Individual"
                             }}
                         </td>
-                        <td>{{ record?.field }}</td>
                         <td>
                             {{
                                 [record?.city, record?.country]

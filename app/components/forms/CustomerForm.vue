@@ -32,10 +32,6 @@
             </div>
         </div>
         <div class="mb-4">
-            <label class="mb-2 block">Field</label>
-            <InputText fluid v-model="newRecord.field" />
-        </div>
-        <div class="mb-4">
             <label class="mb-2 block">Address</label>
             <InputText fluid v-model="newRecord.address" />
         </div>
@@ -77,7 +73,6 @@ onBeforeMount(() => {
         newRecord.value.type = props.record.type ?? "individual";
         newRecord.value.salutation = props.record.salutation;
         newRecord.value.name = props.record.name;
-        newRecord.value.field = props.record.field;
         newRecord.value.address = props.record.address;
         newRecord.value.city = props.record.city;
         newRecord.value.country = props.record.country;
@@ -98,7 +93,6 @@ const emptyRecord = () => ({
     type: "individual",
     salutation: null,
     name: null,
-    field: null,
     address: null,
     city: null,
     country: null,

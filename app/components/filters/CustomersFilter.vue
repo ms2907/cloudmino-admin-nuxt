@@ -1,11 +1,8 @@
 <template>
     <form @submit.prevent="emit('getRecords')">
-        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
                 <InputText fluid placeholder="Name" v-model="params.name" />
-            </div>
-            <div>
-                <InputText fluid placeholder="Field" v-model="params.field" />
             </div>
             <div>
                 <Select
@@ -57,7 +54,6 @@ const statuses = [
 
 const clearClicked = () => {
     params.value.name = null;
-    params.value.field = null;
     params.value.type = null;
     params.value.isActive = null;
     emit("getRecords");

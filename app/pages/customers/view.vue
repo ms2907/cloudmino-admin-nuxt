@@ -64,12 +64,6 @@
                         </div>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
-                        <div class="font-semibold">Field</div>
-                        <div class="col-span-2">
-                            {{ record?.data?.field }}
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2">
                         <div class="font-semibold">Address</div>
                         <div class="col-span-2">
                             {{ record?.data?.address }}
