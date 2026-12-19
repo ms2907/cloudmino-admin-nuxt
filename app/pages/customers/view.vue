@@ -87,120 +87,27 @@
                             {{ record?.data?.taxNumber }}
                         </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <div class="font-semibold">Phones</div>
-                        <div class="col-span-2 grid gap-1">
-                            <div class="text-end">
-                                <Button
-                                    size="small"
-                                    variant="outlined"
-                                    severity="secondary"
-                                    icon="pi pi-plus"
-                                    @click="isNewPhoneDialogVisible = true"
-                                />
-                            </div>
-                            <div
-                                v-for="phoneRecord in record?.data?.phones"
-                                class="flex items-center justify-between gap-2"
-                            >
-                                {{ phoneRecord.phone }}
-                                <span>
-                                    <Button
-                                        size="small"
-                                        variant="outlined"
-                                        severity="danger"
-                                        icon="pi pi-trash"
-                                        @click="
-                                            deleteCustomerPhoneConfirmDialog.deleteRecord(
-                                                'deleteCustomerPhone',
-                                                {
-                                                    id: phoneRecord.id,
-                                                    title: phoneRecord.phone,
-                                                },
-                                            )
-                                        "
-                                    />
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <div class="font-semibold">Emails</div>
-                        <div class="col-span-2 grid gap-1">
-                            <div class="text-end">
-                                <Button
-                                    size="small"
-                                    variant="outlined"
-                                    severity="secondary"
-                                    icon="pi pi-plus"
-                                    @click="isNewEmailDialogVisible = true"
-                                />
-                            </div>
-                            <div
-                                v-for="emailRecord in record?.data?.emails"
-                                class="flex items-center justify-between gap-2"
-                            >
-                                {{ emailRecord.email }}
-                                <span>
-                                    <Button
-                                        size="small"
-                                        variant="outlined"
-                                        severity="danger"
-                                        icon="pi pi-trash"
-                                        @click="
-                                            deleteCustomerEmailConfirmDialog.deleteRecord(
-                                                'deleteCustomerEmail',
-                                                {
-                                                    id: emailRecord.id,
-                                                    title: emailRecord.email,
-                                                },
-                                            )
-                                        "
-                                    />
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <div class="font-semibold">Domains</div>
-                        <div class="col-span-2 grid gap-1">
-                            <div class="text-end">
-                                <Button
-                                    size="small"
-                                    variant="outlined"
-                                    severity="secondary"
-                                    icon="pi pi-plus"
-                                    @click="isNewDomainDialogVisible = true"
-                                />
-                            </div>
-                            <div
-                                v-for="domainRecord in record?.data?.domains"
-                                class="flex items-center justify-between gap-2"
-                            >
-                                {{ domainRecord.domain }}
-                                <span>
-                                    <Button
-                                        size="small"
-                                        variant="outlined"
-                                        severity="danger"
-                                        icon="pi pi-trash"
-                                        @click="
-                                            deleteCustomerDomainConfirmDialog.deleteRecord(
-                                                'deleteCustomerDomain',
-                                                {
-                                                    id: domainRecord.id,
-                                                    title: domainRecord.domain,
-                                                },
-                                            )
-                                        "
-                                    />
-                                </span>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </template>
         </Card>
+
+        <div class="mb-8 grid md:grid-cols-2 xl:grid-cols-3 gap-8">
+            <AppCustomerPhones
+                :customerIdProp="record?.data?.id"
+                :phonesProp="record?.data?.phones || []"
+                @changed="getRecord"
+            />
+            <AppCustomerEmails
+                :customerIdProp="record?.data?.id"
+                :emailsProp="record?.data?.emails || []"
+                @changed="getRecord"
+            />
+            <AppCustomerDomains
+                :customerIdProp="record?.data?.id"
+                :domainsProp="record?.data?.domains || []"
+                @changed="getRecord"
+            />
+        </div>
 
         <div class="mb-8">
             <AppCustomerContacts
@@ -242,67 +149,10 @@
         <FormsCustomerForm :record="record?.data" @recordSaved="recordSaved" />
     </Dialog>
 
-    <Dialog
-        v-model:visible="isNewPhoneDialogVisible"
-        dismissableMask
-        modal
-        header="Add New Phone"
-        :style="{ width: '36rem' }"
-    >
-        <FormsCustomerPhoneForm
-            :customerId="record?.data?.id"
-            @recordSaved="phoneSaved"
-        />
-    </Dialog>
-
-    <Dialog
-        v-model:visible="isNewEmailDialogVisible"
-        dismissableMask
-        modal
-        header="Add New Email"
-        :style="{ width: '36rem' }"
-    >
-        <FormsCustomerEmailForm
-            :customerId="record?.data?.id"
-            @recordSaved="emailSaved"
-        />
-    </Dialog>
-
-    <Dialog
-        v-model:visible="isNewDomainDialogVisible"
-        dismissableMask
-        modal
-        header="Add New Domain"
-        :style="{ width: '36rem' }"
-    >
-        <FormsCustomerDomainForm
-            :customerId="record?.data?.id"
-            @recordSaved="domainSaved"
-        />
-    </Dialog>
-
     <PrimeDeleteConfirmDialog
         group="deleteCustomer"
         ref="deleteConfirmDialog"
         @deleteRecordConfirmed="deleteRecordConfirmed"
-    />
-
-    <PrimeDeleteConfirmDialog
-        group="deleteCustomerPhone"
-        ref="deleteCustomerPhoneConfirmDialog"
-        @deleteRecordConfirmed="deleteCustomerPhoneConfirmed"
-    />
-
-    <PrimeDeleteConfirmDialog
-        group="deleteCustomerEmail"
-        ref="deleteCustomerEmailConfirmDialog"
-        @deleteRecordConfirmed="deleteCustomerEmailConfirmed"
-    />
-
-    <PrimeDeleteConfirmDialog
-        group="deleteCustomerDomain"
-        ref="deleteCustomerDomainConfirmDialog"
-        @deleteRecordConfirmed="deleteCustomerDomainConfirmed"
     />
 </template>
 
@@ -317,13 +167,7 @@ onBeforeMount(() => {
 const recordId = useState("customerId");
 const record = ref();
 const isEditRecordDialogVisible = ref(false);
-const isNewPhoneDialogVisible = ref(false);
-const isNewEmailDialogVisible = ref(false);
-const isNewDomainDialogVisible = ref(false);
 const deleteConfirmDialog = ref();
-const deleteCustomerPhoneConfirmDialog = ref();
-const deleteCustomerEmailConfirmDialog = ref();
-const deleteCustomerDomainConfirmDialog = ref();
 
 const getRecord = () => {
     record.value = useCustomAxios(
@@ -344,44 +188,5 @@ const deleteRecordConfirmed = (params) => {
     }).then(() => {
         navigateTo("/customers");
     });
-};
-
-const deleteCustomerPhoneConfirmed = (params) => {
-    useCustomAxios("delete_customer_phone", {
-        id: params.id,
-    }).then(() => {
-        getRecord();
-    });
-};
-
-const deleteCustomerEmailConfirmed = (params) => {
-    useCustomAxios("delete_customer_email", {
-        id: params.id,
-    }).then(() => {
-        getRecord();
-    });
-};
-
-const deleteCustomerDomainConfirmed = (params) => {
-    useCustomAxios("delete_customer_domain", {
-        id: params.id,
-    }).then(() => {
-        getRecord();
-    });
-};
-
-const phoneSaved = () => {
-    isNewPhoneDialogVisible.value = false;
-    getRecord();
-};
-
-const emailSaved = () => {
-    isNewEmailDialogVisible.value = false;
-    getRecord();
-};
-
-const domainSaved = () => {
-    isNewDomainDialogVisible.value = false;
-    getRecord();
 };
 </script>
