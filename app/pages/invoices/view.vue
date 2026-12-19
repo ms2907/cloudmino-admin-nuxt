@@ -14,6 +14,14 @@
                         />
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <Button
+                            size="small"
+                            variant="outlined"
+                            severity="secondary"
+                            icon="pi pi-print"
+                            label="Print"
+                            @click="openPrintDialog"
+                        />
                         <template v-if="invoice.status === 'draft'">
                             <Button
                                 size="small"
@@ -277,6 +285,48 @@
         />
     </Dialog>
 
+    <Dialog
+        v-model:visible="isPrintDialogVisible"
+        dismissableMask
+        modal
+        header="Print Invoice"
+        :style="{ width: '24rem' }"
+    >
+        <div class="font-semibold mb-2">Company Profile</div>
+        <PrimeSelect
+            optionValueProp="id"
+            optionLabelProp="name"
+            :optionsProp="companyProfiles?.data?.companyProfiles ?? []"
+            :isLoadingProp="companyProfiles?.isLoading"
+            v-model:optionValue="printCompanyProfileId"
+            class="mb-4"
+        />
+        <div class="font-semibold mb-2">Language</div>
+        <SelectButton
+            v-model="printLanguage"
+            :options="printLanguages"
+            optionLabel="label"
+            optionValue="value"
+            :allowEmpty="false"
+            class="mb-6"
+        />
+        <div class="flex justify-end gap-2">
+            <Button
+                label="Cancel"
+                severity="secondary"
+                variant="outlined"
+                @click="isPrintDialogVisible = false"
+            />
+            <Button
+                icon="pi pi-print"
+                label="Print"
+                :loading="printRequest?.isLoading"
+                :disabled="printRequest?.isLoading || !printCompanyProfileId"
+                @click="printInvoice"
+            />
+        </div>
+    </Dialog>
+
     <ConfirmDialog group="issueInvoice" />
 
     <PrimeDeleteConfirmDialog
@@ -350,6 +400,43 @@ const confirmIssue = () => {
         },
     });
 };
+
+const isPrintDialogVisible = ref(false);
+const printRequest = ref();
+const printLanguages = [
+    { label: "English", value: "en" },
+    { label: "العربية", value: "ar" },
+];
+const printLanguage = ref("en");
+const printCompanyProfileId = ref(null);
+const companyProfiles = ref();
+
+const openPrintDialog = () => {
+    // Loaded the first time only: the choices stay for the next prints of this page
+    if (!companyProfiles.value?.data) {
+        companyProfiles.value = useCustomAxios("get_print_invoice_options", {});
+    }
+    isPrintDialogVisible.value = true;
+};
+
+// Waits for the PDF to be ready, then opens it in a new tab
+const printInvoice = () => {
+    printRequest.value = usePdfAxios("print_invoice", {
+        id: invoice.value.id,
+        companyProfileId: printCompanyProfileId.value,
+        language: printLanguage.value,
+    });
+};
+
+watch(
+    () => printRequest.value?.isFinished,
+    () => {
+        if (printRequest.value?.isFinished && !printRequest.value?.error) {
+            isPrintDialogVisible.value = false;
+            openPdf(printRequest.value.data);
+        }
+    },
+);
 
 const deleteRecordConfirmed = (params) => {
     useCustomAxios("delete_invoice", { id: params.id }).then(() => {
