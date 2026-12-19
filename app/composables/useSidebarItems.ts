@@ -43,6 +43,11 @@ export const useSidebarItems = () => {
                     path: "/permissions",
                     keywords: ["groups", "roles", "access"],
                 },
+                {
+                    name: "Company Profiles",
+                    path: "/company-profiles",
+                    keywords: ["companies", "logos", "invoice header", "branding"],
+                },
             ],
         },
         {
